@@ -1,4 +1,4 @@
-var myVersion = "0.6.39", myProductName = "davetwitter"; 
+var myVersion = "0.6.40", myProductName = "davetwitter"; 
 
 const fs = require ("fs");
 const twitterAPI = require ("node-twitter-api");
@@ -482,7 +482,25 @@ function getTweetFromTwitter (accessToken, accessTokenSecret, id, callback) { //
 		};
 	newTwitter ().statuses ("show", params, accessToken, accessTokenSecret, callback);
 	}
+function isLegalTweetId (id) { //12/23/26 by DW
+	const theString = String (id);
+	if (theString.length === 0) {
+		return (false);
+		}
+	for (var i = 0; i < theString.length; i++) {
+		const ch = theString [i];
+		if ((ch < "0") || (ch > "9")) {
+			return (false);
+			}
+		}
+	return (true);
+	}
 function getTweet (accessToken, accessTokenSecret, id, callback) { //3/11/21 by DW
+	if (!isLegalTweetId (id)) { //12/23/26 by DW
+		const message = "Can't get the tweet because the id isn't a number.";
+		callback ({message});
+		return;
+		}
 	var f = config.cacheFolder + "tweets/" + id + ".json";
 	utils.sureFilePath (f, function () {
 		function getFromTwitter () {
@@ -849,6 +867,11 @@ function getTweetHistory (optionsParam, callback) { //2/22/22 by DW
 	}
 
 function getThread (accessToken, accessTokenSecret, idthread, flreload, callback) { //3/11/21 by DW
+	if (!isLegalTweetId (idthread)) { //12/23/26 by DW
+		const message = "Can't get the thread because the id isn't a number.";
+		callback ({message});
+		return;
+		}
 	var fcache = config.cacheFolder + "threads/" + idthread + ".json";
 	function getThreadFromTwitter () {
 		getTweet (accessToken, accessTokenSecret, idthread, function (err, theTopTweet) {
